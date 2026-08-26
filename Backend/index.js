@@ -1,0 +1,31 @@
+import dotenv from 'dotenv'
+dotenv.config()
+import express from 'express'
+import connectDB from "./config/connectDB.js"
+import cors from 'cors'
+import cookieParser from 'cookie-parser'
+import authRoutes from './routes/auth.routes.js'
+
+const app = express()
+
+const PORT = process.env.PORT || 8000
+
+app.use(express.json())
+app.use(cookieParser())
+app.use(express.urlencoded({extended:true}))
+
+app.use(cors({
+    origin:"http://localhost:5173",
+    credentials:true
+}))
+
+// All the apis
+app.use("/api/auth",authRoutes)
+
+
+
+
+app.listen(PORT,()=>{
+    connectDB()
+    console.log(`Server is running on the port ${PORT}`)
+})
