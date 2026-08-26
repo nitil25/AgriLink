@@ -25,45 +25,37 @@ const App = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen w-full flex items-center justify-center">
-        ...Loading
+        <p>Loading...</p>
       </div>
     );
   }
 
   return (
     <Routes>
-      {/* Landing */}
-      <Route
-        path="/"
-        element={
-          userData ? (
-            <Navigate to={`/${userData.role}`} replace />
-          ) : (
-            <Navigate to="/auth" replace />
-          )
-        }
-      />
 
-      {/* Auth landing */}
       <Route
         path="/auth"
         element={
           userData ? (
-            <Navigate to={`/${userData.role}`} replace />
+            <Navigate
+              to={userData.role === "farmer" ? "/farmer" : "/buyer"}
+              replace
+            />
           ) : (
             <LandingPage />
           )
         }
       />
 
-      {/* Role selection */}
-      <Route path="/:action/select-role" element={<SelectRole />} />
-
       {/* Signup */}
       <Route path="/signup" element={<SignUp />} />
 
       {/* Login */}
       <Route path="/login" element={<LoginPage />} />
+
+      {/* Role selection */}
+      <Route path="/:action/select-role" element={<SelectRole />} />
+
 
       {/* Farmer */}
       <Route
@@ -83,6 +75,34 @@ const App = () => {
         element={
           userData?.role === "buyer" ? (
             <BuyerHome />
+          ) : (
+            <Navigate to="/auth" replace />
+          )
+        }
+      />
+
+      <Route
+        path="/"
+        element={
+          userData ? (
+            <Navigate
+              to={userData.role === "farmer" ? "/farmer" : "/buyer"}
+              replace
+            />
+          ) : (
+            <Navigate to="/auth" replace />
+          )
+        }
+      />
+
+      <Route
+        path="*"
+        element={
+          userData ? (
+            <Navigate
+              to={userData.role === "farmer" ? "/farmer" : "/buyer"}
+              replace
+            />
           ) : (
             <Navigate to="/auth" replace />
           )
