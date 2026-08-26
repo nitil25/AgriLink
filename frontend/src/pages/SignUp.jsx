@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import axios from "axios";
@@ -25,14 +25,11 @@ const Signup = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { action } = useParams();
+  const dispatch = useDispatch();
+
   const role = location.state?.role;
 
-  if (role == undefined || null) {
-    navigate(`/${action}/select-role`);
-  }
-
   const [showPassword, setShowPassword] = useState(false);
-  const dispatch = useDispatch();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -40,6 +37,13 @@ const Signup = () => {
     phone: "",
     password: "",
   });
+
+  // If user comes to signup without selecting a role
+  useEffect(() => {
+    if (!role) {
+      navigate(`/${action}/select-role`);
+    }
+  }, [role, action, navigate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -52,15 +56,25 @@ const Signup = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     try {
       const response = await axios.post(
         `${serverUrl}/api/auth/sign-up`,
-        { ...formData, role },
-        { withCredentials: true },
+        {
+          ...formData,
+          role,
+        },
+        {
+          withCredentials: true,
+        }
       );
 
-      dispatch(setUserData(response.data.user))
+      console.log("Signup response:", response.data);
 
+      // Save the newly created user in Redux
+      dispatch(setUserData(response.data.user));
+
+      // Clear form
       setFormData({
         name: "",
         email: "",
@@ -68,17 +82,22 @@ const Signup = () => {
         password: "",
       });
 
-      navigate("/")
+      // Navigate using the NEW user returned by backend
+      navigate(`/${response.data.user.role}`);
     } catch (error) {
-      console.error(`Sign up error : ${error.message}`);
+      console.error(
+        "Sign up error:",
+        error.response?.data || error.message
+      );
     }
   };
 
   return (
     <div className="min-h-screen bg-[#f5f8ed]">
-      {/* ================= MAIN ================= */}
       <div className="mx-auto flex min-h-screen w-full max-w-[1500px]">
+
         {/* ================= LEFT SIDE ================= */}
+
         <div
           className="
             relative hidden w-1/2
@@ -145,7 +164,9 @@ const Signup = () => {
                 <FaShieldHalved className="text-xl text-green-200" />
               </div>
 
-              <h3 className="mt-3 text-sm font-semibold">Trusted & Secure</h3>
+              <h3 className="mt-3 text-sm font-semibold">
+                Trusted & Secure
+              </h3>
 
               <p className="mt-1 max-w-[150px] text-xs leading-5 text-green-200">
                 Safe transactions and data protection
@@ -158,7 +179,9 @@ const Signup = () => {
                 <FaUsers className="text-xl text-green-200" />
               </div>
 
-              <h3 className="mt-3 text-sm font-semibold">Support 24/7</h3>
+              <h3 className="mt-3 text-sm font-semibold">
+                Support 24/7
+              </h3>
 
               <p className="mt-1 max-w-[150px] text-xs leading-5 text-green-200">
                 We are here to help you anytime
@@ -171,7 +194,9 @@ const Signup = () => {
                 <FaLeaf className="text-xl text-green-200" />
               </div>
 
-              <h3 className="mt-3 text-sm font-semibold">Grow Together</h3>
+              <h3 className="mt-3 text-sm font-semibold">
+                Grow Together
+              </h3>
 
               <p className="mt-1 max-w-[150px] text-xs leading-5 text-green-200">
                 Building stronger agri communities
@@ -181,6 +206,7 @@ const Signup = () => {
         </div>
 
         {/* ================= RIGHT SIDE ================= */}
+
         <div
           className="
             flex w-full items-center justify-center
@@ -192,6 +218,7 @@ const Signup = () => {
           "
         >
           <div className="w-full max-w-[500px]">
+
             {/* Mobile Logo */}
             <div className="mb-8 flex justify-center lg:hidden">
               <div
@@ -222,7 +249,9 @@ const Signup = () => {
             </div>
 
             {/* ================= FORM ================= */}
+
             <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+
               {/* Full Name */}
               <div>
                 <label
@@ -396,7 +425,9 @@ const Signup = () => {
 
                   <button
                     type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
+                    onClick={() =>
+                      setShowPassword((prev) => !prev)
+                    }
                     className="
                       absolute right-4 top-1/2
                       -translate-y-1/2
@@ -437,7 +468,9 @@ const Signup = () => {
               <div className="flex items-center gap-4 py-1">
                 <div className="h-px flex-1 bg-gray-200" />
 
-                <span className="text-sm text-gray-500">or</span>
+                <span className="text-sm text-gray-500">
+                  or
+                </span>
 
                 <div className="h-px flex-1 bg-gray-200" />
               </div>
@@ -477,6 +510,7 @@ const Signup = () => {
                 Log In
               </Link>
             </p>
+
           </div>
         </div>
       </div>

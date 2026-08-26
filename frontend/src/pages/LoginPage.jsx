@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import {serverUrl} from '../App'
+import axios  from "axios";
 
 import {
   FaUser,
@@ -16,12 +18,17 @@ import {
 
 import logo from "../assets/image.png";
 import signupImage from "../assets/singup-image.png";
+import { useDispatch, useSelector } from "react-redux";
+import { setUserData } from "../redux/userSlice";
 
-const Signup = () => {
+const Signin = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch()
+  const location = useLocation()
+
+  const {userData} = useSelector(state => state.user)
 
   const [showPassword, setShowPassword] = useState(false);
-  const location = useLocation()
 
   const role = location.state?.role
 
@@ -39,12 +46,21 @@ const Signup = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async(e) => {
     e.preventDefault();
 
-    console.log("Log in Data:", formData);
 
     // API call will go here
+    try {
+      const response = await axios.post(`${serverUrl}/api/auth/sign-in`,formData,{withCredentials:true})
+  
+      dispatch(setUserData(response.data.user))
+      
+      navigate(`/${userData.role}`)
+
+    } catch (error) {
+      console.log(`Sign-in error : ${error}`)
+    }
   };
 
   return (
@@ -372,4 +388,4 @@ const Signup = () => {
   );
 };
 
-export default Signup;
+export default Signin;

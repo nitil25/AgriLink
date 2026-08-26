@@ -75,7 +75,13 @@ export const singIn = async (req, res) => {
       });
     }
 
-    const isPassword = await bcrypt.compare(user.password, password);
+    const isPassword = await bcrypt.compare(password, user.password);
+
+    if(!isPassword){
+      return res.status(400).json({
+        message:"Invalid email or password"
+      })
+    }
 
     const token = await generateToken(user._id, user.role);
 
@@ -123,7 +129,7 @@ export const getUser = async(req,res) => {
   try {
     const userId = req.userId
 
-    const user = await User.findOne({userId}).select("-password")
+    const user = await User.findById(userId).select("-password")
 
     if(!user){
       return res.status(404).json({
