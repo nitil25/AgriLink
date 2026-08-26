@@ -415,7 +415,7 @@ const SelectRole = () => {
                 {/* ================= BUYER ================= */}
                 <button
                   type="button"
-                  onClick={() => handleRoleSelect("Buyer")}
+                  onClick={() => handleRoleSelect("buyer")}
                   className={`
                     group relative
                     flex cursor-pointer
@@ -434,7 +434,7 @@ const SelectRole = () => {
                     md:p-6
 
                     ${
-                      role === "Buyer"
+                      role === "buyer"
                         ? `
                           border-green-600
                           bg-green-50
@@ -468,7 +468,7 @@ const SelectRole = () => {
                       transition-all duration-300
 
                       ${
-                        role === "Buyer"
+                        role === "buyer"
                           ? "scale-100 opacity-100"
                           : "scale-50 opacity-0"
                       }
@@ -494,7 +494,7 @@ const SelectRole = () => {
                       transition-all duration-500
 
                       ${
-                        role === "Buyer"
+                        role === "buyer"
                           ? "ring-4 ring-green-500/30"
                           : "group-hover:ring-4 group-hover:ring-green-500/20"
                       }
@@ -502,7 +502,7 @@ const SelectRole = () => {
                   >
                     <img
                       src={buyerpfp}
-                      alt="Buyer"
+                      alt="buyer"
                       className="
                         h-full w-full object-cover
                         transition-transform duration-500
@@ -522,7 +522,7 @@ const SelectRole = () => {
                       md:text-xl
 
                       ${
-                        role === "Buyer"
+                        role === "buyer"
                           ? "text-green-700"
                           : "text-gray-800 group-hover:text-green-700"
                       }
