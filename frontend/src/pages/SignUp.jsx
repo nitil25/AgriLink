@@ -210,14 +210,14 @@ const Signup = () => {
         <div
           className="
             flex w-full items-center justify-center
-            bg-white px-5 py-10
+            bg-white px-5
             sm:px-8
             lg:w-1/2
             lg:px-12
             xl:px-20
           "
         >
-          <div className="w-full max-w-[500px]">
+          <div className="w-full max-w-[500px] -mt-35">
 
             {/* Mobile Logo */}
             <div className="mb-8 flex justify-center lg:hidden">

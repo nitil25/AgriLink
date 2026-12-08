@@ -48,13 +48,28 @@ const App = () => {
       />
 
       {/* Signup */}
-      <Route path="/signup" element={<SignUp />} />
+      <Route path="/signup" element={userData ? (
+            <Navigate
+              to={userData.role === "farmer" ? "/farmer" : "/buyer"}
+              replace
+            />
+          ) :  <SignUp />} />
 
       {/* Login */}
-      <Route path="/login" element={<LoginPage />} />
+      <Route path="/login" element={userData ? (
+            <Navigate
+              to={userData.role === "farmer" ? "/farmer" : "/buyer"}
+              replace
+            />
+          ) :<LoginPage />} />
 
       {/* Role selection */}
-      <Route path="/:action/select-role" element={<SelectRole />} />
+      <Route path="/:action/select-role" element={userData ? (
+            <Navigate
+              to={userData.role === "farmer" ? "/farmer" : "/buyer"}
+              replace
+            />
+          ) : <SelectRole />} />
 
 
       {/* Farmer */}

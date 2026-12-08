@@ -36,7 +36,7 @@ export const signUp = async (req, res) => {
     res.cookie("token", token, {
       httpOnly: true,
       secure: false,
-      sameSite: "Strict",
+      sameSite: "strict",
     });
 
     return res.status(201).json({
@@ -88,7 +88,8 @@ export const singIn = async (req, res) => {
     res.cookie("token", token, {
       httpOnly: true,
       secure: false,
-      sameSite: "Strict",
+      sameSite: "strict",
+      
     });
 
     return res.status(200).json({

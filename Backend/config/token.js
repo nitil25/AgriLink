@@ -6,9 +6,6 @@ const generateToken = async(userId, role) =>{
         return token
     } catch (error) {
         console.log("JWT token generation error")
-        return res.status(400).json({
-            message:`Token generation error : ${error.message}`
-        })
     }
 }
 
