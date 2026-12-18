@@ -5,6 +5,8 @@ import connectDB from "./config/connectDB.js"
 import cors from 'cors'
 import cookieParser from 'cookie-parser'
 import authRoutes from './routes/auth.routes.js'
+import farmerProfileRouter from './routes/farmerProfile.routes.js'
+import buyerProfileRouter from './routes/buyerProfile.routes.js'
 
 const app = express()
 
@@ -21,6 +23,8 @@ app.use(cors({
 
 // All the apis
 app.use("/api/auth",authRoutes)
+app.use("/api/farmer/profile", farmerProfileRouter)
+app.use("/api/buyer/profile", buyerProfileRouter)
 
 
 
