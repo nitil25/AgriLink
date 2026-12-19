@@ -40,7 +40,7 @@ export const createFarmerProfile = async(req, res) => {
 
         const user = await User.findOne({_id:req.userId}).select("-password")
 
-        if(!user.role === "farmer"){
+        if(user.role !== "farmer"){
             return res.status(400).json({
                 message:"only farmer can access these"
             })
@@ -88,7 +88,7 @@ export const getFarmerProfile = async(req, res) => {
 
         const user = await User.findOne({_id:req.userId}).select("-password")
 
-        if(!user.role === "farmer"){
+        if(user.role !== "farmer"){
             return res.status(400).json({
                 message:"only farmer can access these"
             })
@@ -120,7 +120,7 @@ export const updateFarmerProfile = async(req, res) => {
 
         const user = await User.findOne({_id:req.userId}).select("-password")
 
-        if(!user.role === "farmer"){
+        if(user.role !== "farmer"){
             return res.status(400).json({
                 message:"only farmer can access these"
             })

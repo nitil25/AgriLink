@@ -7,6 +7,7 @@ import cookieParser from 'cookie-parser'
 import authRoutes from './routes/auth.routes.js'
 import farmerProfileRouter from './routes/farmerProfile.routes.js'
 import buyerProfileRouter from './routes/buyerProfile.routes.js'
+import cropLisitingRouter from './routes/cropListing.routes.js'
 
 const app = express()
 
@@ -25,6 +26,7 @@ app.use(cors({
 app.use("/api/auth",authRoutes)
 app.use("/api/farmer/profile", farmerProfileRouter)
 app.use("/api/buyer/profile", buyerProfileRouter)
+app.use("/api/crops", cropLisitingRouter)
 
 
 
