@@ -33,7 +33,7 @@ export const analyzeCropImage = async (file) => {
     `;
 
     const response = await ai.models.generateContent({
-        model:"gemini-3.5-flash",
+        model:"gemini-3.5-flash-lite",
         contents:[
             {
                 role:"user",
@@ -41,7 +41,7 @@ export const analyzeCropImage = async (file) => {
                     {text:prompt},
                     {
                         inlineData:{
-                            mimeType:file.mimeType,
+                            mimeType:file.mimetype || file.mimeType,
                             data:file.buffer.toString("base64")
                         }
                     }

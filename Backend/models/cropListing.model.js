@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const cropListingSchema = new mongoose.Schema(
@@ -20,14 +19,7 @@ const cropListingSchema = new mongoose.Schema(
     category: {
       type: String,
       required: true,
-      enum: [
-        "vegetables",
-        "fruits",
-        "grains",
-        "pulses",
-        "spices",
-        "other",
-      ],
+      enum: ["vegetables", "fruits", "grains", "pulses", "spices", "other"],
     },
 
     variety: {
@@ -64,13 +56,7 @@ const cropListingSchema = new mongoose.Schema(
     unit: {
       type: String,
       required: true,
-      enum: [
-        "kg",
-        "quintal",
-        "ton",
-        "crate",
-        "dozen",
-      ],
+      enum: ["kg", "quintal", "ton", "crate", "dozen"],
     },
 
     pricePerUnit: {
@@ -94,10 +80,16 @@ const cropListingSchema = new mongoose.Schema(
       enum: ["active", "sold_out", "inactive"],
       default: "active",
     },
+
+    aiAnalysis: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "CropAnalysis",
+      default: null,
+    },
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Marketplace filtering
@@ -114,6 +106,6 @@ cropListingSchema.index({
   description: "text",
 });
 
-const CropListing = mongoose.model("CropListing",cropListingSchema);
+const CropListing = mongoose.model("CropListing", cropListingSchema);
 
 export default CropListing;

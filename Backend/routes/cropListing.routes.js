@@ -10,6 +10,6 @@ cropLisitingRouter.get("/my-listings", isAuth, getMyCropListings) // get the cro
 cropLisitingRouter.post("/create", isAuth, upload.array("images", 5), createCropListing) // create the crop listing 
 cropLisitingRouter.post("/:id", isAuth , upload.array("images",5), updateCropListing) // update the crop listing
 cropLisitingRouter.delete("/:id", isAuth , deleteCropListing)  // delete the crop listing
-cropLisitingRouter.get("/:id", isAuth, getCropListById) // get the individual crop lsiting by id 
+cropLisitingRouter.get("/:id", isAuth,getCropListById ) // get the individual crop lsiting by id 
 
 export default cropLisitingRouter

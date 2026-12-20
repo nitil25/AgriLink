@@ -6,6 +6,8 @@ import {
 import CropListing from "../models/cropListing.model.js";
 import mongoose from "mongoose";
 import User from "../models/user.model.js";
+import { analyzeCropImage } from "../services/gemini.service.js";
+import CropAnalysis from "../models/cropAnalysis.model.js";
 
 const allowedFields = [
   "cropName",
@@ -39,23 +41,32 @@ const getListingData = (body) => {
 // create crop listing
 export const createCropListing = async (req, res) => {
   let uploadedImages = [];
-  try {
-    const user = await User.findOne({ _id: req.userId }).select("-password");
+  let analysisDocument = null;
 
-    if (user.role !== "farmer") {
-      return res.status(400).json({
-        message: "only farmer can access these",
+  try {
+    // 1. Verify farmer
+    const user = await User.findById(req.userId).select("-password");
+
+    if (!user || user.role !== "farmer") {
+      return res.status(403).json({
+        success: false,
+        message: "Only farmers can access this resource",
       });
     }
 
-    const farmerProfile = await FarmerProfile.findOne({ user: req.userId });
+    // 2. Verify farmer profile
+    const farmerProfile = await FarmerProfile.findOne({
+      user: req.userId,
+    });
 
     if (!farmerProfile) {
       return res.status(400).json({
+        success: false,
         message: "Complete your farmer profile first",
       });
     }
 
+    // 3. Get listing data
     const listingData = getListingData(req.body);
 
     if (
@@ -66,7 +77,8 @@ export const createCropListing = async (req, res) => {
       !listingData.unit
     ) {
       return res.status(400).json({
-        message: "Crop name, category, quantiy , unit and price are required",
+        success: false,
+        message: "Crop name, category, quantity, unit and price are required",
       });
     }
 
@@ -82,29 +94,84 @@ export const createCropListing = async (req, res) => {
       });
     }
 
+    // 4. Validate images
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({
+        success: false,
         message: "At least one crop image is required",
       });
     }
 
+    // 5. Upload images to Cloudinary
     uploadedImages = await uploadImages(req.files);
 
+    // 6. Analyse the first original uploaded image using Gemini
+    const aiResult = await analyzeCropImage(req.files[0]);
+
+    // 7. Save AI analysis in CropAnalysis collection
+    analysisDocument = await CropAnalysis.create({
+      farmer: req.userId,
+
+      image: {
+        url: uploadedImages[0].url,
+        publicId: uploadedImages[0].publicId,
+      },
+
+      result: {
+        cropName: aiResult.cropName,
+        estimatedGrade: aiResult.estimatedGrade,
+        visibleObservations: aiResult.visibleObservations,
+        visibleDefects: aiResult.visibleDefects,
+        confidence: aiResult.confidence,
+        recommendation: aiResult.recommendation,
+      },
+    });
+
+    // 8. Create crop listing
     const listing = await CropListing.create({
       ...listingData,
+
       farmer: req.userId,
+
       images: uploadedImages,
+
+      aiAnalysis: analysisDocument._id,
+
       status: "active",
     });
 
+    // 9. Send response
     return res.status(201).json({
+      success: true,
       message: "Crop listing created successfully",
+
       listing,
+
+      aiAnalysis: analysisDocument.result,
     });
+
   } catch (error) {
-    await deleteImages(uploadedImages);
-    console.log(`Create cropt listing error : ${error.message}`);
+
+    // Rollback AI analysis if listing creation fails
+    if (analysisDocument?._id) {
+      await CropAnalysis.findByIdAndDelete(
+        analysisDocument._id
+      ).catch((err) => {
+        console.error("Analysis cleanup error:", err.message);
+      });
+    }
+
+    // Remove uploaded Cloudinary images
+    if (uploadedImages.length > 0) {
+      await deleteImages(uploadedImages).catch((err) => {
+        console.error("Image cleanup error:", err.message);
+      });
+    }
+
+    console.error("Create crop listing error:", error.message);
+
     return res.status(500).json({
+      success: false,
       message: "Failed to create crop listing",
     });
   }
