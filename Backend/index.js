@@ -9,6 +9,7 @@ import farmerProfileRouter from './routes/farmerProfile.routes.js'
 import buyerProfileRouter from './routes/buyerProfile.routes.js'
 import cropLisitingRouter from './routes/cropListing.routes.js'
 import aiRouter from './routes/ai.routes.js'
+import marketRouter from './routes/marketPrice.route.js'
 
 const app = express()
 
@@ -29,6 +30,7 @@ app.use("/api/farmer/profile", farmerProfileRouter)
 app.use("/api/buyer/profile", buyerProfileRouter)
 app.use("/api/crops", cropLisitingRouter)
 app.use("/api/ai", aiRouter)
+app.use("/api/market-prices", marketRouter)
 
 
 
